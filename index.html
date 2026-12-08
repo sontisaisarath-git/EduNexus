@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#090d1a"/>
+  <title>Nexi — PDF &amp; Exam Study Studio</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div>
+        <b>Nexi Studio</b>
+        <span>PDF → Notes · Plan · Quiz</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-btn active" data-view="home"><span class="ico">🏠</span><span>Dashboard</span></button>
+      <button class="nav-btn" data-view="deck"><span class="ico">📄</span><span>PDFs &amp; Notes</span></button>
+      <button class="nav-btn" data-view="planner"><span class="ico">📅</span><span>Study Plan</span></button>
+      <button class="nav-btn" data-view="quiz"><span class="ico">⚔️</span><span>Quiz Arena</span></button>
+      <button class="nav-btn" data-view="flash"><span class="ico">🃏</span><span>Flashcards</span></button>
+      <button class="nav-btn" data-view="pyq"><span class="ico">📚</span><span>PYQ &amp; Bank</span></button>
+      <button class="nav-btn" data-view="analysis"><span class="ico">📊</span><span>Readiness &amp; Stats</span></button>
+      <button class="nav-btn" data-view="nexi"><span class="ico">🤖</span><span>Nexi AI</span></button>
+      <button class="nav-btn" data-view="revise"><span class="ico">🔁</span><span>Weak Topics</span></button>
+      <button class="nav-btn" data-view="pomodoro"><span class="ico">🍅</span><span>Pomodoro</span></button>
+      <button class="nav-btn" data-view="notes"><span class="ico">📝</span><span>My Notes</span></button>
+    </nav>
+
+    <div class="side-foot" id="sideFoot">
+      🔥 <b>0</b>-day streak<br>
+      ⭐ Level <b>1</b> · Scholar
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="icon-btn" id="hamburger" aria-label="Menu">☰</button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="top-pills">
+        <button class="pill btn-pill" id="openSetupModalBtn">📄 PDFs &amp; Exam Date</button>
+        <span class="pill" id="examCountdownPill">⏳ No exam date</span>
+        <span class="pill">🔥 <b id="streakVal">0</b></span>
+        <span class="pill">⭐ <b id="xpVal">0</b> XP</span>
+        <span class="pill">Lv <b id="lvlVal">1</b></span>
+        <span class="pill net" id="netPill">● Online</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ==================== DASHBOARD ==================== -->
+      <section class="view active" id="view-home">
+        <div class="hero card">
+          <div class="hero-top">
+            <div>
+              <h2 id="greet">Welcome to Nexi 👋</h2>
+              <p class="mut" id="heroSub">Upload your exam PDFs and pick your exam date to generate notes, a countdown study plan, flashcards, and quizzes.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="dashAddPdfBtn">➕ Upload PDFs</button>
+              <button class="btn ghost" id="dashGenerateBtn">⚡ Rebuild All</button>
+              <button class="btn ghost" id="exportBundleBtn">💾 Export Pack</button>
+            </div>
+          </div>
+
+          <div class="setup-bar mt">
+            <div class="field">
+              <label>Target Exam Date</label>
+              <input type="date" id="quickExamDate"/>
+            </div>
+            <div class="field grow">
+              <label>Active PDFs (<span id="dashPdfCount">0</span>)</label>
+              <div class="pdf-strip" id="dashPdfChips">
+                <span class="mut">No PDFs loaded yet</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn small" id="quickApplyDateBtn">📅 Sync Plan</button>
+              <button class="btn small ghost" id="randomQuiz">⚔️ Quick PDF Quiz</button>
+            </div>
+          </div>
+
+          <div class="lvl-box mt">
+            <div class="lvl-meta">
+              <span id="lvlNote">Level 1 · 0 XP (40 XP to Level 2)</span>
+              <span id="readinessLabel">Exam Readiness: 0%</span>
+            </div>
+            <div class="bar"><i id="lvlFill" style="width:0%"></i></div>
+          </div>
+        </div>
+
+        <div class="grid-4 mt">
+          <div class="card stat">
+            <span>Days to Exam</span>
+            <b id="statDaysLeft">—</b>
+            <i id="statExamSub">set exam date</i>
+          </div>
+          <div class="card stat">
+            <span>Plan Progress</span>
+            <b id="statPdfCov">0%</b>
+            <i id="statPdfSub">upload PDFs to map</i>
+          </div>
+          <div class="card stat">
+            <span>Quiz Accuracy</span>
+            <b id="statAcc">—</b>
+            <i id="statAccSub">no quizzes yet</i>
+          </div>
+          <div class="card stat">
+            <span>Cards Mastered</span>
+            <b id="statCards">0</b>
+            <i id="statPomoSub">0 focus sessions</i>
+          </div>
+        </div>
+
+        <div class="grid-2 mt">
+          <div class="card">
+            <div class="row-between">
+              <h3>📅 Today’s Exam Plan</h3>
+              <button class="linkbtn" data-go="planner">Full plan →</button>
+            </div>
+            <div id="homePlan" class="mt"></div>
+          </div>
+
+          <div class="card">
+            <div class="row-between">
+              <h3>📄 PDF Syllabus &amp; Instant Notes</h3>
+              <button class="linkbtn" data-go="deck">Open notes →</button>
+            </div>
+            <div id="homePdfOverview" class="mt"></div>
+          </div>
+        </div>
+
+        <div class="grid-2 mt">
+          <div class="card">
+            <div class="row-between">
+              <h3>🎯 Priority &amp; Weak Spots</h3>
+              <button class="linkbtn" data-go="revise">Practice weak →</button>
+            </div>
+            <div id="homeWeak" class="mt"></div>
+          </div>
+
+          <div class="card">
+            <div class="row-between">
+              <h3>🧠 Key Terms &amp; Cheat Sheet</h3>
+              <button class="linkbtn" data-go="flash">Flashcards →</button>
+            </div>
+            <div id="homeKeyTerms" class="mt"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PDFS & GENERATED NOTES ==================== -->
+      <section class="view" id="view-deck">
+        <div class="card" id="deckUpload">
+          <h2>📄 Upload Study PDFs (or PPTX / DOCX)</h2>
+          <p class="mut">Drop one or multiple PDFs. Nexi extracts pages/sections, builds concept notes, generates quiz questions and flashcards, and maps your study plan.</p>
+          <div class="dropzone mt" id="deckDrop">
+            <div class="big">📥</div>
+            <b>Drop PDF / PPTX / DOCX files here or click to browse</b>
+            <span class="mut">Supports multi-file selection · up to 40 MB per file</span>
+            <button type="button" class="btn mt" id="deckPick">Choose Files</button>
+          </div>
+          <input type="file" id="deckFile" accept=".pdf,.pptx,.pptm,.ppsx,.ppt,.docx" multiple hidden/>
+          <div id="deckStatus" class="mt"></div>
+        </div>
+
+        <div id="deckWork" hidden>
+          <div class="card">
+            <div class="row-between wrap">
+              <div>
+                <h2 id="deckName">📄 PDF Name</h2>
+                <p class="mut" id="deckMeta"></p>
+              </div>
+              <div class="btn-row wrap">
+                <select id="deckSwitch"></select>
+                <button class="btn small" id="deckAnother">➕ Add PDFs</button>
+                <button class="btn small ghost" id="deckRegenAll">⚡ Rebuild All</button>
+                <button class="btn small danger" id="deckDelete">🗑 Delete</button>
+              </div>
+            </div>
+
+            <div class="dtabs mt">
+              <button class="dtab active" data-dtab="notes">📝 Study Notes</button>
+              <button class="dtab" data-dtab="slides">📖 Pages / Sections</button>
+              <button class="dtab" data-dtab="quiz">⚔️ PDF Quiz</button>
+              <button class="dtab" data-dtab="plan">📅 PDF Plan</button>
+              <button class="dtab" data-dtab="ask">💬 Ask PDF</button>
+            </div>
+          </div>
+
+          <div class="card mt" id="dtab-notes">
+            <div class="row-between wrap">
+              <h3>📝 Generated Concept Notes</h3>
+              <div class="btn-row">
+                <button class="btn small" data-dn="local">⚡ Instant Notes</button>
+                <button class="btn small ghost" data-dn="ai">✨ AI Concept Notes</button>
+                <button class="btn small ghost" data-dn="saveNote">💾 Save to My Notes</button>
+                <button class="btn small ghost" data-dn="copy" id="dnCopy">📋 Copy</button>
+              </div>
+            </div>
+            <div id="dnStatus" class="mt"></div>
+            <div class="dnotes mt" id="dNotes"></div>
+          </div>
+
+          <div class="card mt" id="dtab-slides" hidden>
+            <div class="row-between">
+              <h3>📖 Extracted Pages &amp; Sections</h3>
+              <span class="mut" id="dSlidesCount"></span>
+            </div>
+            <p class="mut" style="font-size:13px">Click any page/section card to expand or collapse full text.</p>
+            <div class="pslides mt" id="dSlides"></div>
+          </div>
+
+          <div class="card mt" id="dtab-quiz" hidden>
+            <div class="row-between wrap">
+              <h3>⚔️ Quiz From This PDF</h3>
+              <div class="btn-row">
+                <button class="btn small" data-dq="local">⚡ Build 10 Questions</button>
+                <button class="btn small" data-dq="start" id="dqStart" hidden>▶️ Start Quiz</button>
+              </div>
+            </div>
+            <div id="dqStatus" class="mt"></div>
+            <div class="mt" id="dQuizList"></div>
+          </div>
+
+          <div class="card mt" id="dtab-plan" hidden>
+            <h3>📅 Plan Focused on This PDF</h3>
+            <p class="mut">Distributes extracted topics evenly up to your target date.</p>
+            <div class="form-row mt">
+              <div class="field">
+                <label>Target / Exam Date</label>
+                <input type="date" id="deckPlanDate"/>
+              </div>
+              <button class="btn" id="dpGen">🗓️ Build PDF Plan</button>
+            </div>
+            <p class="mut mt" id="dpNote" style="font-size:13px"></p>
+          </div>
+
+          <div class="card mt" id="dtab-ask" hidden>
+            <h3>💬 Ask Questions About This PDF</h3>
+            <div class="chips mt" id="deckChips"></div>
+            <div class="chat-log mt" id="deckLog"></div>
+            <div class="chat-in mt">
+              <input id="deckInput" placeholder="Ask a question grounded in this PDF…"/>
+              <button class="btn" id="deckAskSend">Ask</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== STUDY PLAN ==================== -->
+      <section class="view" id="view-planner">
+        <div class="card">
+          <h2>📅 Exam Countdown Study Plan</h2>
+          <p class="mut">Automatically schedules your PDF topics, active recall checkpoints, and revision days before your exam date — and shifts missed tasks forward.</p>
+          <div class="form-row mt">
+            <div class="field">
+              <label>Exam Date</label>
+              <input type="date" id="examDate"/>
+            </div>
+            <div class="field grow">
+              <label>Subjects / PDFs Included</label>
+              <div class="chips" id="planSubjects"></div>
+            </div>
+          </div>
+          <div class="btn-row mt">
+            <button class="btn" id="genPlan">🗓️ Generate Plan</button>
+            <button class="btn ghost" id="clearPlan" type="button">Clear Plan</button>
+          </div>
+        </div>
+
+        <div class="card mt" id="planOut" hidden>
+          <div class="row-between wrap">
+            <div>
+              <h3 id="planTitle">Plan</h3>
+              <p class="mut" id="planSub"></p>
+            </div>
+            <span class="badge subj" id="planProgressBadge">0% done</span>
+          </div>
+          <div class="plan-list mt" id="planList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== QUIZ ARENA ==================== -->
+      <section class="view" id="view-quiz">
+        <div class="card" id="quizSetup">
+          <h2>⚔️ Quiz Arena</h2>
+          <p class="mut">Practice questions generated from your uploaded PDFs alongside built-in &amp; PYQ bank items.</p>
+          <div class="form-row mt">
+            <div class="field">
+              <label>Source / Subject</label>
+              <select id="quizSubject"></select>
+            </div>
+            <div class="field">
+              <label>Questions</label>
+              <select id="quizCount">
+                <option value="5">5 questions</option>
+                <option value="10" selected>10 questions</option>
+                <option value="15">15 questions</option>
+              </select>
+            </div>
+            <button class="btn" id="startQuiz">🚀 Start Quiz</button>
+          </div>
+        </div>
+
+        <div class="card" id="quizPlay" hidden>
+          <div class="q-top">
+            <span class="badge subj" id="qModeTag">Quiz</span>
+            <span>Question <b id="qNow">1</b> / <b id="qTotal">10</b></span>
+            <span>Score: <b id="qScore">0</b></span>
+            <span>⏱ <b class="q-timer" id="qTimer">40</b>s</span>
+          </div>
+          <div class="bar thin mt"><i id="timerFill" style="width:100%"></i></div>
+          <div class="q-meta mt" id="qMeta"></div>
+          <div class="q-text mt" id="qText"></div>
+          <div class="opts-grid mt" id="qOpts"></div>
+          <div id="qFeedback" class="mt"></div>
+          <div class="btn-row mt">
+            <button class="btn" id="nextQ" hidden>Next question →</button>
+          </div>
+        </div>
+
+        <div class="card center" id="quizResult" hidden></div>
+      </section>
+
+      <!-- ==================== FLASHCARDS ==================== -->
+      <section class="view" id="view-flash">
+        <div class="card">
+          <h2>🃏 Active Recall Flashcards</h2>
+          <p class="mut">Generated from your PDF sections and core concepts. Click the card or press <b>Space</b> to flip.</p>
+          <div class="form-row mt">
+            <div class="field">
+              <label>Deck / Subject</label>
+              <select id="flashSubject"></select>
+            </div>
+            <button class="btn" id="flashStart">▶️ Start Deck</button>
+          </div>
+        </div>
+
+        <div class="mt" id="flashArea" hidden>
+          <div class="row-between">
+            <span class="mut" id="flashMeta">Card 1 / 1</span>
+            <span class="badge subj" id="flashKnown">0 mastered</span>
+          </div>
+          <div class="flip-wrap mt">
+            <div class="flip-card" id="flipCard">
+              <div class="flip-face front">
+                <span class="badge subj" id="cardSubj">Subject</span>
+                <p id="cardFront">Front</p>
+                <small class="mut">Click or press Space to flip</small>
+              </div>
+              <div class="flip-face back">
+                <span class="badge topic">Answer / Summary</span>
+                <p id="cardBack">Back</p>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row center mt">
+            <button class="btn ghost" id="cardAgain">🔁 Review Again</button>
+            <button class="btn" id="cardKnown">✅ Mastered</button>
+          </div>
+        </div>
+
+        <div class="card center mt" id="flashDone" hidden></div>
+      </section>
+
+      <!-- ==================== PYQ & QUESTION BANK ==================== -->
+      <section class="view" id="view-pyq">
+        <div class="card">
+          <h2>📚 PYQ &amp; PDF Question Bank</h2>
+          <div class="filter-grid mt">
+            <select id="fSubject"></select>
+            <select id="fYear"></select>
+            <select id="fExam"></select>
+            <input id="fSearch" placeholder="Search question or topic…"/>
+          </div>
+          <div class="btn-row mt">
+            <button class="btn small" id="applyFilters">Filter</button>
+            <button class="btn small ghost" id="resetFilters">Reset</button>
+            <button class="btn small" id="practiceSet">⚔️ Quiz This Set</button>
+            <span class="mut" id="pyqCount">0 questions</span>
+          </div>
+        </div>
+        <div class="mt" id="pyqList"></div>
+      </section>
+
+      <!-- ==================== READINESS & ANALYSIS ==================== -->
+      <section class="view" id="view-analysis">
+        <div class="grid-4" id="anaStats"></div>
+        <div class="grid-2 mt">
+          <div class="card">
+            <h3>Accuracy by Subject / PDF</h3>
+            <div class="chart-box mt" id="chartSubjects"></div>
+          </div>
+          <div class="card">
+            <h3>Recent Quiz Score Trend</h3>
+            <div class="chart-box mt" id="chartTrend"></div>
+          </div>
+        </div>
+        <div class="card mt">
+          <h3>Topic Breakdown</h3>
+          <div class="mt" id="topicList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== NEXI AI ==================== -->
+      <section class="view" id="view-nexi">
+        <div class="card">
+          <h2>🤖 Nexi AI Tutor</h2>
+          <div class="tabs mt">
+            <button class="tab active" data-tab="teacher">🎓 Step-by-Step Teacher</button>
+            <button class="tab" data-tab="doubt">💡 Doubt Box (PDFs + Local)</button>
+            <button class="tab" data-tab="live">🌐 Live AI</button>
+          </div>
+        </div>
+
+        <div class="card mt" id="tab-teacher">
+          <h3>🎓 Structured Concept Breakdown</h3>
+          <div class="form-row mt">
+            <div class="field grow">
+              <label>Pick a PDF Section or Core Lesson</label>
+              <select id="nexiTopic"></select>
+            </div>
+            <button class="btn" id="explainBtn">Explain</button>
+            <button class="btn ghost" id="surpriseBtn">🎲 Surprise Me</button>
+          </div>
+          <div class="mt" id="nexiOut"></div>
+        </div>
+
+        <div class="card mt" id="tab-doubt" hidden>
+          <h3>💡 Doubt Box</h3>
+          <p class="mut">Checks your uploaded PDFs and built-in study facts first.</p>
+          <div class="chips mt" id="doubtChips"></div>
+          <div class="chat-log mt" id="chatLog"></div>
+          <div class="chat-in mt">
+            <input id="doubtInput" placeholder="Ask a doubt from your PDFs or concepts…"/>
+            <button class="btn" id="doubtSend">Send</button>
+          </div>
+        </div>
+
+        <div class="card mt" id="tab-live" hidden>
+          <div class="row-between wrap">
+            <div>
+              <h3>🌐 Live AI</h3>
+              <p class="mut" id="aiStatusLine">● ready</p>
+            </div>
+            <div class="btn-row">
+              <span class="badge subj" id="livePill">🌐 Demo</span>
+              <button class="btn small ghost" id="aiGear">⚙️ Settings</button>
+            </div>
+          </div>
+
+          <div class="card mt" id="aiSettings" hidden style="background:var(--panel2)">
+            <h4>AI Connection Settings</h4>
+            <div class="btn-row mt">
+              <button type="button" class="btn small ghost ai-mode active" data-mode="demo">🌐 Free Demo</button>
+              <button type="button" class="btn small ghost ai-mode" data-mode="key">🔑 API Key</button>
+            </div>
+            <p class="mut mt" id="demoNote" style="font-size:13px">Uses free public demo endpoint when online, or add a free Groq/Gemini key.</p>
+            <div id="keyFields" class="mt" hidden>
+              <div class="form-row">
+                <div class="field">
+                  <label>Provider</label>
+                  <select id="aiProvider">
+                    <option value="openai">OpenAI</option>
+                    <option value="gemini">Gemini (OpenAI-compat)</option>
+                    <option value="groq">Groq</option>
+                    <option value="openrouter">OpenRouter</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Model</label>
+                  <input id="aiModel" placeholder="model name"/>
+                </div>
+              </div>
+              <div class="form-row mt">
+                <div class="field grow">
+                  <label>API Key (stored locally)</label>
+                  <input id="aiKey" type="password" placeholder="sk-... or AIza..."/>
+                </div>
+              </div>
+              <div class="form-row mt" id="aiBaseField" hidden>
+                <div class="field grow">
+                  <label>Base URL</label>
+                  <input id="aiBase" placeholder="https://.../v1"/>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row mt">
+              <button type="button" class="btn small" id="aiSave">Save</button>
+              <button type="button" class="btn small ghost" id="aiTest">Test</button>
+              <button type="button" class="btn small ghost" id="aiClear">Clear Key</button>
+            </div>
+            <div id="aiTestOut" class="mt" style="font-size:13px"></div>
+            <label class="task mt"><input type="checkbox" id="aiAuto"/><span>Route unanswered Doubt Box questions to Live AI when online</span></label>
+          </div>
+
+          <div class="chips mt" id="liveChips"></div>
+          <div class="chat-log mt" id="liveLog"></div>
+          <div class="chat-in mt">
+            <input id="liveInput" placeholder="Ask anything live…"/>
+            <button class="btn" id="liveSend">Send</button>
+            <button class="btn ghost" id="liveStop" hidden>Stop</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WEAK TOPICS ==================== -->
+      <section class="view" id="view-revise">
+        <div class="card">
+          <h2>🔁 Revise Weak Topics</h2>
+          <p class="mut">Targets questions you missed or topics scoring below 60%.</p>
+          <button class="btn mt" id="startRevise">⚔️ Start Weak-Spot Drill</button>
+          <div class="mt" id="weakBox"></div>
+        </div>
+      </section>
+
+      <!-- ==================== POMODORO ==================== -->
+      <section class="view" id="view-pomodoro">
+        <div class="card center">
+          <h2>🍅 Focus Pomodoro</h2>
+          <div class="btn-row center mt">
+            <button class="btn small ghost pomo-mode active" data-mode="focus">Focus (25m)</button>
+            <button class="btn small ghost pomo-mode" data-mode="break">Break (5m)</button>
+          </div>
+          <div class="pomo-ring mt" id="pomoRing">
+            <div class="pomo-inner">
+              <div id="pomoTime">25:00</div>
+              <small id="pomoTaskView">Focus session</small>
+            </div>
+          </div>
+          <div class="form-row center mt">
+            <input id="pomoTask" placeholder="What PDF topic are you studying?"/>
+          </div>
+          <div class="btn-row center mt">
+            <button class="btn" id="pomoStart">▶️ Start</button>
+            <button class="btn ghost" id="pomoReset">↺ Reset</button>
+          </div>
+          <div class="res-break mt">
+            <span>Sessions today: <b id="pomoCount">0</b></span>
+            <span>Minutes: <b id="pomoTotal">0</b></span>
+            <span>Focus XP: <b id="pomoXp">0</b></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MY NOTES ==================== -->
+      <section class="view" id="view-notes">
+        <div class="card">
+          <h3 id="noteFormTitle">✍️ New Note</h3>
+          <div class="form-row mt">
+            <div class="field grow">
+              <label>Title</label>
+              <input id="noteTitle" placeholder="e.g. Page 1–4 Summary / Key Formulas"/>
+            </div>
+            <div class="field">
+              <label>Subject / PDF</label>
+              <select id="noteSubject"></select>
+            </div>
+          </div>
+          <div class="field mt">
+            <label>Content</label>
+            <textarea id="noteBody" rows="4" placeholder="Write or paste study notes…"></textarea>
+          </div>
+          <div class="btn-row mt">
+            <button class="btn" id="saveNote">💾 Save Note</button>
+            <button class="btn ghost" id="cancelNote" hidden>Cancel</button>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="row-between wrap">
+            <h3>🗂 Saved Notes</h3>
+            <input id="noteSearch" placeholder="Search notes…"/>
+          </div>
+          <div class="notes-grid mt" id="noteList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SETUP MODAL (PDFs + EXAM DATE) ==================== -->
+<div class="modal-backdrop" id="setupModal" hidden>
+  <div class="modal card">
+    <div class="row-between">
+      <div>
+        <h2>📄 Set Up Your Exam &amp; PDFs</h2>
+        <p class="mut">Add your study PDFs and choose your exam date — Nexi will build notes, flashcards, quiz sets, and a day-by-day plan.</p>
+      </div>
+      <button class="icon-btn" id="closeSetupModalBtn" aria-label="Close">✕</button>
+    </div>
+
+    <div class="dropzone mt" id="modalDrop">
+      <div class="big">📚</div>
+      <b>Drop PDFs here or click to select files</b>
+      <span class="mut">You can add multiple subject PDFs at once</span>
+    </div>
+
+    <div id="modalPdfList" class="mt"></div>
+
+    <div class="form-row mt">
+      <div class="field grow">
+        <label>Your Exam Date</label>
+        <input type="date" id="modalExamDate"/>
+      </div>
+    </div>
+
+    <div class="btn-row mt" style="justify-content:flex-end">
+      <button type="button" class="btn ghost" id="modalSkipBtn">Skip for now</button>
+      <button type="button" class="btn" id="modalGenerateBtn">⚡ Generate Notes &amp; Study Plan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
